@@ -6,6 +6,7 @@ plugins {
 android {
     namespace 'com.nmusic.ultimate'
     compileSdk 35
+    ndkVersion "26.1.10909125"
 
     defaultConfig {
         applicationId 'com.nmusic.ultimate'
