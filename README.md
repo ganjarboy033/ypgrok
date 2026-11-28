@@ -1,86 +1,32 @@
-# NMusic Ultimate
+# NMusic — Nexora Music
 
-**Smart Downloader • Multi-Format Converter • Lightweight Music Player**
+NMusic is a rebranded integration foundation built from the supplied YTPro Android project and NexorConverter audio conversion engine.
 
-YMusic-style experience: stream YouTube / YouTube Music (WebView, ad-light), download + convert in one flow, local music player, custom folders.
-
-## Architecture (lightweight)
-
-| Module | Role |
-|--------|------|
-| `browser` | WebView Explore (YouTube / YT Music), download FAB |
-| `download` | BottomSheet (Original / Audio / Video / Convert), queue, WorkManager |
-| `converter` | MediaCodec + **LAME** (MP3), AAC/M4A, WAV |
-| `player` | Media3 / ExoPlayer + MediaSession (notification, lockscreen) |
-| `storage` | `NMusic/` folder tree + custom location |
-| `library` | Media library (stub → expand with MediaStore scan) |
-
-## Download + Convert flow (core requirement)
-
-1. Open video in Explore (or share YouTube link into the app).
-2. Tap **Download** FAB.
-3. Bottom sheet appears with:
-   - Download Original
-   - Download as Audio
-   - Download as Video
-   - Download + Convert
-   - Convert Local File
-4. Choose format (MP3 / M4A / AAC / WAV), bitrate, mono/stereo, folder.
-5. Start → task enters Download Manager queue (background worker).
+## Included in this source
+- Existing YTPro WebView-based YouTube browsing/streaming implementation retained.
+- Native converter screen integrated into the same Android application.
+- MP3 (LAME JNI), M4A/AAC and WAV conversion paths from NexorConverter.
+- Converter output folder: `Download/NMusic/Musik`.
+- Application ID: `com.nexora.nmusic`.
+- Release build workflow: `.github/workflows/build.yml`.
 
 ## Build
+GitHub Actions runs `setup_lame.sh`, installs Android SDK 34 / CMake 3.22.1, then builds `assembleRelease` with Java 17 and Gradle 8.7.
 
-### GitHub Actions (recommended)
-1. Push this folder to a new GitHub repo.
-2. Actions → **Build APK** → download artifact `NMusicUltimate-apk`.
+## Important implementation notes
+This is an initial source integration, not a claim that every planned feature is complete. The original YTPro playback implementation remains WebView-based. The converter is available from the `⇄ Convert` button. Advanced native media-library playback, full download-resolution selection (including 4K/8K), actual decoder FPS/codec/bitrate overlay, equalizer, and full media-session controls remain future integration work. Resolution choices must reflect formats actually offered by the source and device decoder capability.
 
-### Local
-```bash
-bash setup_lame.sh          # downloads LAME 3.100 source (LGPL)
-# open in Android Studio or:
-./gradlew assembleDebug
-```
+Respect the original project licenses and third-party service terms. Do not bypass YouTube access controls or service restrictions.
 
-Requires: JDK 17, Android SDK 35, CMake, NDK.
+## Integrated download workflow (updated)
+- The in-player download format action now opens a native NMusic choice sheet.
+- `Download Original` uses the existing Android DownloadManager path.
+- `Download + Convert Audio` downloads into `Download/NMusic/Incoming/`, then opens the native converter with the selected MP3/M4A/AAC/WAV output and bitrate.
+- `Convert File Lokal` opens the existing multi-file SAF picker in the converter.
+- Converter output folder can be changed to a relative folder under `Download/` from the converter screen.
+- The standalone top-right converter shortcut was removed; conversion is reached through the download workflow or local-file choice.
+- Bitrate choices now include 32–320 kbps where the selected encoder supports bitrate control.
 
-## Preserved / Integrated from provided assets
+The project does not include Nimiyo APK/source code. Therefore no Nimiyo player code was copied or falsely represented as integrated. The existing YTPro WebView/background playback implementation is retained. A dedicated native local music-player module remains a separate integration task once Nimiyo source code or a clearly licensed player module is supplied.
 
-- **NexorConverter**: full LAME JNI + MediaCodec convert pipeline (adapted to new package).
-- **YouTube Pro (yt pro cau)**: WebView + intent-filter pattern for YouTube links + foreground media concept.
-- **Nimiyo / Nexora**: UI/UX reference only (mini-player, dark theme, lightweight web ideas). Music player implemented natively with Media3 instead of full Capacitor merge.
-
-## Status of features
-
-| Feature | Status |
-|---------|--------|
-| WebView YouTube / YT Music browser | ✅ |
-| Ad-light CSS injection | ✅ (best-effort) |
-| Integrated Download Bottom Sheet | ✅ |
-| Format / bitrate / mono options | ✅ |
-| Local file convert (MP3/M4A/AAC/WAV) | ✅ |
-| Download Manager UI + queue | ✅ (in-memory; upgrade to Room) |
-| Folder structure NMusic/… | ✅ |
-| Mini player shell | ✅ |
-| Media3 player service | ✅ |
-| Remote YouTube stream extraction | ⚠️ Placeholder — plug NewPipe Extractor or equivalent |
-| Full library scan / playlists | ⚠️ Stub |
-| FLAC / OPUS / video re-encode | ⚠️ Not yet (keep APK small) |
-| GitHub Actions workflow | ✅ |
-
-## APK size target
-
-With ABI filter (`arm64-v8a` + `armeabi-v7a`), R8, resource shrink, and only LAME native: expect **~8–15 MB** debug / smaller release depending on Media3 transitive size.
-
-## License notes
-
-- LAME is **LGPL** — kept as separate `.so`.
-- Do not use this app to bypass DRM or download content you are not allowed to access.
-- Follow YouTube Terms of Service for any public distribution.
-
-## Next steps recommended
-
-1. Add NewPipe Extractor (or similar Java extractor) for real YouTube stream URLs.
-2. Persist DownloadRepository with Room.
-3. MediaStore scan for Library + Music tabs.
-4. SAF folder picker for fully custom download location.
-5. Batch convert + trim (start/end ms already in `ConvertOptions`).
+The integrated download-and-convert flow supports audio extraction/conversion only for downloaded media containing a decodable audio track. It does not claim full video transcoding. Supported output formats are limited to the implemented MP3, M4A, AAC (ADTS), and WAV encoders; unsupported formats are intentionally not shown as working options.

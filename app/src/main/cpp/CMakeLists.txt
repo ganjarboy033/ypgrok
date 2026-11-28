@@ -1,33 +1,47 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(nmusiclame C)
+project(nexorlame C)
 
-set(L ${CMAKE_SOURCE_DIR}/lame)
-file(GLOB SRC ${L}/libmp3lame/*.c)
-list(FILTER SRC EXCLUDE REGEX "mpglib_interface")
+set(LAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/lame")
 
-add_library(nmusiclame SHARED lame_jni.c ${SRC})
-target_include_directories(nmusiclame PRIVATE ${L}/include ${L}/libmp3lame)
+if(NOT EXISTS "${LAME_ROOT}/include/lame.h")
+    message(FATAL_ERROR "LAME headers are missing. Run setup_lame.sh before Gradle.")
+endif()
+if(NOT EXISTS "${LAME_ROOT}/libmp3lame/util.h")
+    message(FATAL_ERROR "LAME libmp3lame sources are missing. Run setup_lame.sh before Gradle.")
+endif()
 
-# LAME 3.100 needs these on modern NDK (missing ieee754_float32_t, etc.)
-target_compile_definitions(nmusiclame PRIVATE
-    STDC_HEADERS
-    HAVE_STDINT_H
-    HAVE_LIMITS_H
-    HAVE_STRING_H
-    HAVE_MEMCPY
-    # Provide ieee754_float32_t used by util.h fast_log2
+file(GLOB LAME_SOURCES CONFIGURE_DEPENDS "${LAME_ROOT}/libmp3lame/*.c")
+list(FILTER LAME_SOURCES EXCLUDE REGEX "mpglib_interface")
+
+add_library(nexorlame SHARED
+    lame_jni.c
+    ${LAME_SOURCES}
 )
 
-# Force typedef via compiler flag (works even if header order is awkward)
-target_compile_options(nmusiclame PRIVATE
+target_include_directories(nexorlame PRIVATE
+    "${LAME_ROOT}/include"
+    "${LAME_ROOT}/libmp3lame"
+)
+
+# LAME's configure-generated config.h normally defines this type. This
+# project builds the encoder directly with CMake, so force-include the small
+# Android compatibility header instead of relying on autotools output.
+target_compile_options(nexorlame PRIVATE
+    -include "${CMAKE_CURRENT_SOURCE_DIR}/lame_android_compat.h"
     -Os
     -ffunction-sections
     -fdata-sections
     -w
-    -Dieee754_float32_t=float
 )
 
-target_link_options(nmusiclame PRIVATE
+target_compile_definitions(nexorlame PRIVATE
+    STDC_HEADERS
+    HAVE_STDINT_H
+    HAVE_LIMITS_H
+    HAVE_STRING_H
+)
+
+target_link_options(nexorlame PRIVATE
     -Wl,--gc-sections
     -Wl,-z,max-page-size=16384
 )

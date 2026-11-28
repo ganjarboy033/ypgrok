@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#FF6B4EFF</color>
-    <color name="on_primary">#FFFFFFFF</color>
-    <color name="primary_container">#FFE8DEFF</color>
-    <color name="secondary">#FF03DAC6</color>
-    <color name="surface">#FF121212</color>
-    <color name="on_surface">#FFE6E1E5</color>
-    <color name="surface_variant">#FF2C2C2C</color>
-    <color name="outline">#FF938F99</color>
-    <color name="error">#FFCF6679</color>
-    <color name="mini_player_bg">#FF1E1E1E</color>
+	<color name="colorPrimary">#000000</color>
+	<color name="colorPrimaryDark">#000000</color>
+	<color name="colorAccent">#000000</color>
+	<color name="colorControlHighlight">#000000</color>
+	<color name="colorControlNormal">#000000</color>
+	<color name="black">#DD000000</color>
+    <color name="white">#FFFFFF</color>
 </resources>
+

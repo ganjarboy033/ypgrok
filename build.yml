@@ -1,0 +1,57 @@
+name: Build NMusic APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '17'
+  GRADLE_VERSION: '8.7'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android components
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;26.3.11579264"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Prepare LAME source
+        run: bash ./setup_lame.sh
+
+      - name: Patch LAME compatibility typedef
+        run: |
+          printf '%s\n' '#pragma once' 'typedef float ieee754_float32_t;' 'typedef double ieee754_float64_t;' > app/src/main/cpp/lame_compat.h
+          printf '\ntarget_compile_options(nexorlame PRIVATE -include ${CMAKE_SOURCE_DIR}/lame_compat.h)\n' >> app/src/main/cpp/CMakeLists.txt
+
+      - name: Build release APK
+        run: gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NMusic-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

@@ -1,38 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NMusic Ultimate</string>
-    <string name="nav_home">Home</string>
-    <string name="nav_explore">Explore</string>
-    <string name="nav_downloads">Downloads</string>
-    <string name="nav_music">Music</string>
-    <string name="nav_library">Library</string>
-
-    <string name="download">Download</string>
-    <string name="download_original">Download Original</string>
-    <string name="download_audio">Download as Audio</string>
-    <string name="download_video">Download as Video</string>
-    <string name="download_convert">Download + Convert</string>
-    <string name="convert_local">Convert Local File</string>
-    <string name="custom_settings">Custom Settings</string>
-
-    <string name="start_download">Start</string>
-    <string name="cancel">Cancel</string>
-    <string name="pause">Pause</string>
-    <string name="resume">Resume</string>
-    <string name="retry">Retry</string>
-    <string name="delete">Delete</string>
-    <string name="open_folder">Open Folder</string>
-
-    <string name="format">Format</string>
-    <string name="quality">Quality</string>
-    <string name="bitrate">Bitrate</string>
-    <string name="sample_rate">Sample Rate</string>
-    <string name="channels">Channels</string>
-    <string name="mono">Mono</string>
-    <string name="stereo">Stereo</string>
-    <string name="save_to">Save to</string>
-
-    <string name="no_downloads">No downloads yet</string>
-    <string name="empty_library">Library is empty</string>
-    <string name="search_hint">Search music, downloads…</string>
+	<string	name="app_name"	translatable="false">NMusic — Nexora Music</string>
+	<string	name="grant_mic">Please Grant Microphone Permission in order to use Speech Recognition</string>
+	<string	name="grant_storage">Please Grant Storage Permission in order to download files</string>
+	<string	name="no_pip">Unfortunately, PIP is not supported on your Android version</string>
+	<string	name="dl_started">Download started</string>
+	<string	name="dl">Download</string>
 </resources>

@@ -1,25 +1,29 @@
-#!/bin/bash
-# Download LAME 3.100 (LGPL) and patch for modern NDK
-set -e
-cd "$(dirname "$0")/app/src/main/cpp"
-curl -L -o lame.tgz "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz"
-tar xzf lame.tgz
-rm -rf lame && mkdir -p lame
-cp -r lame-3.100/libmp3lame lame/libmp3lame
-cp -r lame-3.100/include lame/include
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+CPP_DIR="$ROOT/app/src/main/cpp"
+cd "$CPP_DIR"
 
-# Patch util.h: ieee754_float32_t is missing on recent NDK/clang
-UTIL="lame/libmp3lame/util.h"
-if [ -f "$UTIL" ]; then
-  if ! grep -q "typedef float ieee754_float32_t" "$UTIL"; then
-    # Insert typedef near the top after includes block
-    sed -i '1a\
-#ifndef ieee754_float32_t\
-typedef float ieee754_float32_t;\
-#endif
-' "$UTIL" || true
-  fi
+if [[ -f lame/include/lame.h && -f lame/libmp3lame/util.h ]]; then
+  echo "LAME source already present"
+  exit 0
 fi
 
+rm -rf lame lame-3.100 lame.tgz
+curl --fail --location --retry 4 --retry-delay 2 \
+  --connect-timeout 20 --max-time 180 \
+  -o lame.tgz \
+  https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+
+tar -xzf lame.tgz
+mkdir -p lame
+cp -R lame-3.100/libmp3lame lame/
+cp -R lame-3.100/include lame/
 rm -rf lame-3.100 lame.tgz
-echo "LAME siap (patched for modern NDK)."
+
+if [[ ! -f lame/include/lame.h || ! -f lame/libmp3lame/util.h ]]; then
+  echo "ERROR: LAME 3.100 extraction is incomplete" >&2
+  exit 1
+fi
+
+echo "LAME 3.100 source ready for Android CMake build"
