@@ -3,6 +3,7 @@ package com.nmusic.ultimate.browser
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,19 +21,17 @@ import com.nmusic.ultimate.download.DownloadBottomSheet
 
 /**
  * YouTube / YouTube Music browser (WebView).
- * Ad-light experience via desktop UA + simple CSS/JS injection.
- * Download FAB opens the integrated Download+Convert bottom sheet.
+ * Ad-light CSS injection + Download FAB opens integrated BottomSheet.
  */
 class ExploreFragment : Fragment() {
 
     private var webView: WebView? = null
-    private var progress: ProgressBar? = null
+    private var pageProgressBar: ProgressBar? = null
     private var startUrl: String? = null
 
     companion object {
         private const val ARG_URL = "url"
         private const val YT_MUSIC = "https://music.youtube.com"
-        private const val YT = "https://m.youtube.com"
 
         fun newInstance(url: String? = null) = ExploreFragment().apply {
             arguments = Bundle().apply { putString(ARG_URL, url) }
@@ -45,51 +44,62 @@ class ExploreFragment : Fragment() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         val ctx = requireContext()
         val root = FrameLayout(ctx)
 
-        progress = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
+        val bar = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 8
             )
             max = 100
-            progress = 0
+            this.progress = 0
             isIndeterminate = false
+            visibility = View.GONE
         }
+        pageProgressBar = bar
 
-        webView = WebView(ctx).apply {
+        val wv = WebView(ctx).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                mediaPlaybackRequiresUserGesture = false
-                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                userAgentString = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-                cacheMode = WebSettings.LOAD_DEFAULT
-            }
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            settings.userAgentString =
+                "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    return false
-                }
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean = false
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                    progress?.visibility = View.VISIBLE
+                    pageProgressBar?.visibility = View.VISIBLE
                 }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress?.visibility = View.GONE
+                    pageProgressBar?.visibility = View.GONE
                     injectAdHideCss(view)
                 }
             }
+
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress?.progress = newProgress
+                    pageProgressBar?.progress = newProgress
                 }
             }
         }
+        webView = wv
 
         val fab = FloatingActionButton(ctx).apply {
             setImageResource(android.R.drawable.stat_sys_download)
@@ -98,7 +108,7 @@ class ExploreFragment : Fragment() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END
+                gravity = Gravity.BOTTOM or Gravity.END
                 setMargins(0, 0, 48, 48)
             }
             setOnClickListener {
@@ -110,21 +120,21 @@ class ExploreFragment : Fragment() {
             }
         }
 
-        root.addView(webView)
-        root.addView(progress)
+        root.addView(wv)
+        root.addView(bar)
         root.addView(fab)
 
         val load = when {
-            !startUrl.isNullOrBlank() && (startUrl!!.contains("youtu") || startUrl!!.startsWith("http")) -> startUrl!!
+            !startUrl.isNullOrBlank() &&
+                (startUrl!!.contains("youtu") || startUrl!!.startsWith("http")) -> startUrl!!
             else -> YT_MUSIC
         }
-        webView?.loadUrl(load)
+        wv.loadUrl(load)
 
         return root
     }
 
     private fun injectAdHideCss(view: WebView?) {
-        // Best-effort, non-destructive. Does not bypass DRM or paid content.
         val js = """
             (function(){
               var s = document.createElement('style');
@@ -132,7 +142,9 @@ class ExploreFragment : Fragment() {
                 ytd-ad-slot-renderer, ytd-promoted-sparkles-web-renderer,
                 #player-ads, .ytp-ad-module, .video-ads,
                 ytm-promoted-sparkles-text-search-renderer,
-                .masthead-ad, .ad-showing .html5-main-video { display:none !important; opacity:0 !important; }
+                .masthead-ad, .ad-showing .html5-main-video {
+                  display:none !important; opacity:0 !important;
+                }
               `;
               document.head.appendChild(s);
             })();
@@ -143,6 +155,7 @@ class ExploreFragment : Fragment() {
     override fun onDestroyView() {
         webView?.destroy()
         webView = null
+        pageProgressBar = null
         super.onDestroyView()
     }
 
