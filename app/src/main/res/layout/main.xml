@@ -6,4 +6,18 @@
         android:id="@+id/web"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+    <Button
+        android:id="@+id/musicPlayerButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:text="♫"
+        android:textSize="22sp"
+        android:contentDescription="Buka pemutar musik lokal"
+        android:backgroundTint="#DD222222"
+        android:textColor="#FFFFFFFF" />
 </FrameLayout>

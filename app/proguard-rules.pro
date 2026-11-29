@@ -1,25 +1,21 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
-# Keep JNI bridge and WebView JavaScript interfaces.
+# Keep JNI LAME bridge
 -keep class com.google.android.youtube.pro.converter.Lame { *; }
--keepclasseswithmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# Keep WebView JavaScript interfaces
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep class com.google.android.youtube.pro.webview.WebAppInterface { *; }
+
+# Keep download / converter entry points used by reflection or intents
+-keep class com.google.android.youtube.pro.DownloadCompleteReceiver { *; }
+-keep class com.google.android.youtube.pro.converter.ConverterActivity { *; }
+-keep class com.google.android.youtube.pro.LocalMusicActivity { *; }
+-keep class com.google.android.youtube.pro.LocalMusicService { *; }
+
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**

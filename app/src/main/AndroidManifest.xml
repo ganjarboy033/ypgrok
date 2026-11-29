@@ -3,12 +3,13 @@
 	>
 	<uses-permission android:name="android.permission.INTERNET"/>
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
 	<uses-permission android:name="android.permission.RECORD_AUDIO" />
 	<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 	
 <uses-permission
     android:name="android.permission.READ_EXTERNAL_STORAGE"
-    android:maxSdkVersion="28" />
+    android:maxSdkVersion="32" />
 
 <uses-permission
     android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -76,6 +77,8 @@
 			</intent-filter>
 		</activity>
 		<activity android:name=".converter.ConverterActivity" android:exported="false" android:label="NMusic Converter" />
+        <activity android:name=".LocalMusicActivity" android:exported="false" android:label="NMusic Music Player" />
+        <service android:name=".LocalMusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
 		<receiver android:name=".DownloadCompleteReceiver" android:enabled="true" android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.DOWNLOAD_COMPLETE" />

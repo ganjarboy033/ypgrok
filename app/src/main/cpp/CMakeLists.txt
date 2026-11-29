@@ -23,11 +23,12 @@ target_include_directories(nexorlame PRIVATE
     "${LAME_ROOT}/libmp3lame"
 )
 
-# LAME's configure-generated config.h normally defines this type. This
-# project builds the encoder directly with CMake, so force-include the small
-# Android compatibility header instead of relying on autotools output.
+# Double-guard for ieee754_float32_t on modern NDK/clang:
+# 1) force-include compatibility header
+# 2) compiler macro fallback
 target_compile_options(nexorlame PRIVATE
     -include "${CMAKE_CURRENT_SOURCE_DIR}/lame_android_compat.h"
+    -Dieee754_float32_t=float
     -Os
     -ffunction-sections
     -fdata-sections
@@ -39,6 +40,7 @@ target_compile_definitions(nexorlame PRIVATE
     HAVE_STDINT_H
     HAVE_LIMITS_H
     HAVE_STRING_H
+    HAVE_MEMCPY
 )
 
 target_link_options(nexorlame PRIVATE
