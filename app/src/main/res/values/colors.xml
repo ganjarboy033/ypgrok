@@ -1,10 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<color name="colorPrimary">#000000</color>
-	<color name="colorPrimaryDark">#000000</color>
-	<color name="colorAccent">#000000</color>
-	<color name="colorControlHighlight">#000000</color>
-	<color name="colorControlNormal">#000000</color>
-	<color name="black">#DD000000</color>
-    <color name="white">#FFFFFF</color>
+    <color name="colorPrimary">#FF000000</color>
+    <color name="colorPrimaryDark">#FF000000</color>
+    <color name="colorAccent">#FF1DB954</color>
+    <color name="colorControlHighlight">#33FFFFFF</color>
+    <color name="colorControlNormal">#FFAAAAAA</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- Aliases in case any leftover references exist -->
+    <color name="surface">#FF121212</color>
+    <color name="on_surface">#FFE6E1E5</color>
+    <color name="primary">#FF1DB954</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="primary_container">#FF00391A</color>
+    <color name="secondary">#FF1DB954</color>
+    <color name="outline">#FF938F99</color>
+    <color name="mini_player_bg">#FF1E1E1E</color>
 </resources>
-
